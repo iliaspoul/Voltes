@@ -1,0 +1,548 @@
+{
+  "info": {
+    "_postman_id": "48152c7b-2653-4a20-a307-e6fa5b23158a",
+    "name": "Voltes script",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52275724",
+    "_collection_link": "https://go.postman.co/collection/52237680-48152c7b-2653-4a20-a307-e6fa5b23158a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1.healthcheck",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/admin/healthcheck",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "admin",
+            "healthcheck"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.resetpoints",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/admin/resetpoints",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "admin",
+            "resetpoints"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3.addpoints",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response time is less than 500ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});",
+              "pm.test(\"Import status is OK\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql(\"OK\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "description": "Select a CSV file to upload",
+              "src": "postman-cloud:///1f106c48-7b8a-4de0-aa26-a5a534a1d48d"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{host}}/admin/addpoints",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "admin",
+            "addpoints"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4.healthcheck",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/admin/healthcheck",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "admin",
+            "healthcheck"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5.points (available)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/points?status=available&format=json",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "points"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "available"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6.points (charging)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/points?status=charging&format=json",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "points"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "charging"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7.points (offline)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/points?status=offline&format=json",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "points"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "offline"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8.point info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/point/{{id_X}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "point",
+            "{{id_X}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "9.reserve",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/reserve/{{id_X}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "reserve",
+            "{{id_X}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10.points (reserved)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/points?status=reserved&format=json",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "points"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "reserved"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11.point info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/point/{{id_X}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "point",
+            "{{id_X}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12.updpoint",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"available\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/updpoint/{{id_X}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "updpoint",
+            "{{id_X}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "13.point info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/point/{{id_X}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "point",
+            "{{id_X}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "14.reserve",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/reserve/{{id_X}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "reserve",
+            "{{id_X}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "15.points (reserved)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/points?status=reserved&format=json",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "points"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "reserved"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "16.newsession 1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"{{id_X}}\",\n  \"starttime\": \"2025-11-10 10:00\",\n  \"endtime\": \"2025-11-10 11:00\",\n  \"startsoc\": 10,\n  \"endsoc\": 30,\n  \"totalkwh\": 15.04,\n  \"kwhprice\": 0.5,\n  \"amount\": 7.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/newsession",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "newsession"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "17.pointstatus",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/pointstatus/{{id_X}}}/{{S1}}/{{E1}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "pointstatus",
+            "{{id_X}}}",
+            "{{S1}}",
+            "{{E1}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "18.point info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/point/{{id_X}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "point",
+            "{{id_X}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "19.newsession 2",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"{{id_X}}\",\n  \"starttime\": \"2025-11-10 12:00\",\n  \"endtime\": \"2025-11-10 14:00\",\n  \"startsoc\": 50,\n  \"endsoc\": 80,\n  \"totalkwh\": 20,\n  \"kwhprice\": 0.6,\n  \"amount\": 12\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/newsession",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "newsession"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "20.sessions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/sessions/{{id_X}}/{{S1}}/{{E2}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "sessions",
+            "{{id_X}}",
+            "{{S1}}",
+            "{{E2}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "21.pointstatus",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/pointstatus/{{id_X}}/{{S1}}/{{E2}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "pointstatus",
+            "{{id_X}}",
+            "{{S1}}",
+            "{{E2}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "host",
+      "value": "https://localhost:9876/api"
+    },
+    {
+      "key": "id_X",
+      "value": "4833627"
+    },
+    {
+      "key": "S1",
+      "value": "20251110"
+    },
+    {
+      "key": "S2",
+      "value": "20251110"
+    },
+    {
+      "key": "E1",
+      "value": "20251110"
+    },
+    {
+      "key": "E2",
+      "value": "20251110"
+    }
+  ]
+}

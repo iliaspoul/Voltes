@@ -1,0 +1,494 @@
+openapi: 3.0.0
+info:
+  title: Voltes API
+  description: API for managing electric vehicle charging points, sessions, and administration.
+  version: 1.0.0
+servers:
+  - url: https://localhost:9876/api
+    description: Local development server
+paths:
+  /admin/healthcheck:
+    get:
+      summary: System Healthcheck
+      description: Returns the status of the database connection and the count of charge points.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheck'
+        '500':
+          description: Database connection failed
+
+  /admin/resetpoints:
+    post:
+      summary: Reset Points
+      description: Clears all tables and re-initializes chargers from the default file.
+      responses:
+        '200':
+          description: Reset successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: OK
+                  message:
+                    type: string
+        '500':
+          description: Server error
+
+  /admin/addpoints:
+    post:
+      summary: Add Points via CSV
+      description: Upload a CSV file to add new charging points.
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Points imported successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: OK
+                  imported_count:
+                    type: integer
+        '400':
+          description: No file uploaded
+        '500':
+          description: Processing error
+
+  /points:
+    get:
+      summary: Get Points List
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [available, charging, reserved, malfunction, offline]
+          description: Filter points by status
+        - in: query
+          name: format
+          schema:
+            type: string
+            enum: [json, csv]
+          description: Response format
+      responses:
+        '200':
+          description: List of points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Point'
+            text/csv:
+              schema:
+                type: string
+
+  /point/{id}:
+    get:
+      summary: Get Point Details
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: The Charger ID
+      responses:
+        '200':
+          description: Point details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Point'
+        '404':
+          description: Point not found
+
+  /reserve/{id}:
+    post:
+      summary: Reserve Point (Default Duration)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: The Charger ID
+      responses:
+        '200':
+          description: Reservation successful or status returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+
+  /reserve/{id}/{minutes}:
+    post:
+      summary: Reserve Point (Custom Duration)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: minutes
+          required: true
+          schema:
+            type: integer
+          description: Duration in minutes (max 60)
+      responses:
+        '200':
+          description: Reservation successful or status returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+
+  /updpoint/{id}:
+    post:
+      summary: Update Point Status/Price
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [available, charging, reserved, malfunction, offline]
+                kwhprice:
+                  type: number
+      responses:
+        '200':
+          description: Updated point details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pointid:
+                    type: string
+                  status:
+                    type: string
+                  kwhprice:
+                    type: number
+        '400':
+          description: No fields to update
+        '404':
+          description: Point not found
+
+  /newsession:
+    post:
+      summary: Create New Session(s)
+      description: Captures a new charging session event. Accepts a single object or an array of objects.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/NewSessionRequest'
+                - type: array
+                  items:
+                    $ref: '#/components/schemas/NewSessionRequest'
+      responses:
+        '200':
+          description: Session created successfully
+        '400':
+          description: No sessions provided
+        '500':
+          description: Processing error
+
+  /sessions/{id}/{from}/{to}:
+    get:
+      summary: Get Sessions
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: from
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{8}$'
+          description: Start date (YYYYMMDD)
+        - in: path
+          name: to
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{8}$'
+          description: End date (YYYYMMDD)
+        - in: query
+          name: format
+          schema:
+            type: string
+            enum: [json, csv]
+      responses:
+        '200':
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Session'
+            text/csv:
+              schema:
+                type: string
+
+  /pointstatus/{id}/{from}/{to}:
+    get:
+      summary: Get Point Status History
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: from
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{8}$'
+        - in: path
+          name: to
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{8}$'
+        - in: query
+          name: format
+          schema:
+            type: string
+            enum: [json, csv]
+      responses:
+        '200':
+          description: History of status changes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PointStatus'
+            text/csv:
+              schema:
+                type: string
+
+  /admin/update-prices:
+    post:
+      summary: Update Wholesale Prices (ENTSO-E)
+      responses:
+        '200':
+          description: Update successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
+                  current_hour:
+                    type: integer
+                  price_mwh:
+                    type: number
+                  providers_updated:
+                    type: integer
+        '500':
+          description: API or Database Error
+
+  /admin/points/full:
+    get:
+      summary: Get All Points (Full Details)
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of all points with full details
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FullPoint'
+
+  /admin/point/{id}/full:
+    get:
+      summary: Get Specific Point (Full Details)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Full details of a point
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FullPoint'
+        '404':
+          description: Point not found
+
+components:
+  schemas:
+    HealthCheck:
+      type: object
+      properties:
+        status:
+          type: string
+        dbconnection:
+          type: string
+        n_charge_points:
+          type: integer
+        n_charge_points_online:
+          type: integer
+        n_charge_points_offline:
+          type: integer
+
+    Point:
+      type: object
+      properties:
+        pointid:
+          type: string
+        lon:
+          type: string
+        lat:
+          type: string
+        status:
+          type: string
+        cap:
+          type: number
+        reservationendtime:
+          type: string
+          nullable: true
+          description: "Format: YYYY-MM-DD HH:mm"
+        kwhprice:
+          type: number
+        providerName:
+          type: string
+
+    FullPoint:
+      type: object
+      properties:
+        charger_id:
+          type: integer
+        latitude:
+          type: string
+        longitude:
+          type: string
+        address:
+          type: string
+          nullable: true
+        charger_status:
+          type: string
+        max_power_kw:
+          type: number
+        kwh_price:
+          type: number
+        provider_id:
+          type: integer
+        updated_at:
+          type: string
+          format: date-time
+        provider_name:
+          type: string
+
+    ReservationResponse:
+      type: object
+      properties:
+        pointid:
+          type: string
+        status:
+          type: string
+        reservationendtime:
+          type: string
+
+    NewSessionRequest:
+      type: object
+      required: [id, starttime, endtime, totalkwh, amount]
+      properties:
+        id:
+          type: integer
+        starttime:
+          type: string
+          format: date-time
+          description: "YYYY-MM-DD HH:mm:ss"
+        endtime:
+          type: string
+          format: date-time
+          description: "YYYY-MM-DD HH:mm:ss"
+        totalkwh:
+          type: number
+        amount:
+          type: number
+        startsoc:
+          type: integer
+          nullable: true
+        endsoc:
+          type: integer
+          nullable: true
+        kwhprice:
+          type: number
+          nullable: true
+
+    Session:
+      type: object
+      properties:
+        starttime:
+          type: string
+        endtime:
+          type: string
+        startsoc:
+          type: integer
+        endsoc:
+          type: integer
+        totalkwh:
+          type: number
+        kwhprice:
+          type: number
+        amount:
+          type: number
+
+    PointStatus:
+      type: object
+      properties:
+        timeref:
+          type: string
+        old_state:
+          type: string
+        new_state:
+          type: string

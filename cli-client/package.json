@@ -1,0 +1,11 @@
+{
+  "name": "voltes-cli-client",
+  "version": "1.0.0",
+  "description": "CLI for VOLTes Project - SoftEng 2025-03",
+  "bin": {
+    "se2503": "./se2503.js"
+  },
+  "axios": "^1.13.2",
+  "form-data": "^4.0.5",
+  "json2csv": "^6.0.0-alpha.2"
+}
